@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>IWB Madrasah - Transparansi & Administrasi Infaq</title>
+  
+  <!-- FAVICON & IKON LAYAR UTAMA HP -->
+  <link rel="icon" type="image/png" href="logo-iwb.png">
+  <link rel="apple-touch-icon" href="logo-iwb.png">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -20,9 +25,6 @@
     .toast-enter {
       animation: slideDown 0.3s ease-out forwards;
     }
-    /* Menghilangkan scrollbar horizontal halus pada container */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans pb-20 sm:pb-8 selection:bg-emerald-200">
@@ -34,15 +36,16 @@
   <div class="no-print">
     <!-- Header Atas -->
     <header class="bg-emerald-700 text-white shadow-sm sticky top-0 z-30">
-      <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="bg-emerald-800/80 p-2 rounded-xl text-xl leading-none">🕌</div>
+      <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <!-- LOGO APLIKASI -->
+          <img src="logo.png" alt="Logo Sistem Infaq" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-0.5 object-contain shadow-sm shrink-0">
           <div>
             <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight">IWB Madrasah</h1>
             <p class="text-emerald-100 text-[11px] sm:text-xs">Infaq Wajib Bulanan • Transparan & Amanah</p>
           </div>
         </div>
-        <!-- Navigasi Desktop (Tersembunyi di HP, diganti Bottom Nav) -->
+        <!-- Navigasi Desktop -->
         <div class="hidden sm:flex gap-2">
           <button onclick="switchTab('publik')" id="btn-publik-desk" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition">Wali Murid</button>
           <button onclick="switchTab('admin')" id="btn-admin-desk" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600 transition">Petugas / Admin</button>
@@ -59,9 +62,8 @@
 
     <main class="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
-      <!-- Kartu Ringkasan Saldo (Responsif HP & Desktop) -->
+      <!-- Kartu Ringkasan Saldo -->
       <section class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
-        <!-- Saldo Utama (Full width di HP agar menonjol) -->
         <div class="col-span-2 sm:col-span-1 sm:order-3 bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-4 rounded-2xl shadow-sm">
           <div class="flex justify-between items-center">
             <p class="text-[11px] text-emerald-100 uppercase font-semibold tracking-wider">Saldo Kas IWB</p>
@@ -70,13 +72,11 @@
           <p id="stat-saldo" class="text-2xl sm:text-xl font-extrabold mt-1 tracking-tight">Memuat...</p>
         </div>
 
-        <!-- Pemasukan -->
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
           <p class="text-[11px] text-slate-500 uppercase font-semibold">Pemasukan</p>
           <p id="stat-masuk" class="text-base sm:text-xl font-bold text-emerald-600 mt-1 truncate">Memuat...</p>
         </div>
 
-        <!-- Tersalurkan -->
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
           <p class="text-[11px] text-slate-500 uppercase font-semibold">Tersalurkan</p>
           <p id="stat-keluar" class="text-base sm:text-xl font-bold text-rose-600 mt-1 truncate">Memuat...</p>
@@ -232,16 +232,14 @@
             Simpan Data Siswa
           </button>
 
-          <!-- Daftar Siswa Terbaru (Kartu di HP, Tabel di Desktop) -->
+          <!-- Daftar Siswa Terbaru -->
           <div class="pt-3 border-t border-slate-100">
             <p class="text-[11px] font-semibold text-slate-500 uppercase mb-2">Siswa Terdaftar (5 Terbaru)</p>
             
-            <!-- Kartu HP -->
             <div id="list-siswa-mobile" class="sm:hidden space-y-2">
               <p class="text-xs text-center text-slate-400 py-2">Memuat data siswa...</p>
             </div>
 
-            <!-- Tabel Desktop -->
             <div class="hidden sm:block overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-100 text-slate-600">
@@ -264,7 +262,7 @@
 
     </main>
 
-    <!-- ================= BOTTOM NAVIGATION BAR (KHUSUS TAMPILAN HP) ================= -->
+    <!-- ================= BOTTOM NAVIGATION BAR (KHUSUS HP) ================= -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] z-40 grid grid-cols-3 h-16">
       <button onclick="switchTab('publik')" id="nav-publik-mob" class="flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold border-t-2 border-emerald-600">
         <span class="text-lg leading-none">🏠</span>
@@ -283,10 +281,13 @@
 
   <!-- ================= TEMPLATE DOKUMEN CETAK RESMI (A4 / PDF) ================= -->
   <div id="area-cetak" class="hidden p-8 text-black bg-white max-w-4xl mx-auto">
-    <div class="text-center border-b-2 border-black pb-3 mb-5">
-      <h2 class="text-lg font-bold uppercase tracking-wide">Unit Pengumpul Infaq & Sedekah Madrasah</h2>
-      <h3 class="text-base font-bold uppercase">Laporan Pertanggungjawaban Keuangan Infaq Wajib Bulanan (IWB)</h3>
-      <p id="cetak-tanggal" class="text-xs mt-1">Dicetak pada: -</p>
+    <div class="flex items-center justify-center gap-4 border-b-2 border-black pb-3 mb-5">
+      <img src="logo.png" alt="Logo" class="w-14 h-14 object-contain">
+      <div class="text-center">
+        <h2 class="text-lg font-bold uppercase tracking-wide">Unit Pengumpul Infaq & Sedekah Madrasah</h2>
+        <h3 class="text-base font-bold uppercase">Laporan Pertanggungjawaban Keuangan Infaq Wajib Bulanan (IWB)</h3>
+        <p id="cetak-tanggal" class="text-xs mt-1">Dicetak pada: -</p>
+      </div>
     </div>
 
     <div class="mb-6">
@@ -361,7 +362,6 @@
   </div>
 
   <script>
-    // URL WEB APP GOOGLE APPS SCRIPT ANDA
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzR6zmy8jQi0irz5-up8eqPMRPJGGxHo6l5_GwZzsoqbwOX1XWYYrHmRf1lWezAqYQA/exec";
     let globalData = null;
 
@@ -401,7 +401,6 @@
       document.getElementById("tab-publik").classList.toggle("hidden", tab !== "publik");
       document.getElementById("tab-admin").classList.toggle("hidden", tab !== "admin");
       
-      // Update Tombol Desktop
       document.getElementById("btn-publik-desk").className = tab === "publik" 
         ? "px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition"
         : "px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600 transition";
@@ -409,7 +408,6 @@
         ? "px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition"
         : "px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600 transition";
 
-      // Update Navigasi Bawah HP
       document.getElementById("nav-publik-mob").className = tab === "publik"
         ? "flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold border-t-2 border-emerald-600 bg-emerald-50/40"
         : "flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium border-t-2 border-transparent";
@@ -430,7 +428,6 @@
           document.getElementById("stat-keluar").textContent = rupiah(globalData.ringkasan.totalKeluar);
           document.getElementById("stat-saldo").textContent = rupiah(globalData.ringkasan.saldoAkhir);
 
-          // Render Pengeluaran (Desktop Table & Mobile Cards)
           const tbody = document.getElementById("tabel-pengeluaran");
           const mobKeluar = document.getElementById("list-pengeluaran-mobile");
 
@@ -460,7 +457,6 @@
             `).join("");
           }
 
-          // Render Daftar Siswa (Desktop Table & Mobile Cards)
           document.getElementById("total-siswa-badge").textContent = `Total: ${globalData.siswa.length} Siswa`;
           const tbodySiswa = document.getElementById("tabel-daftar-siswa");
           const mobSiswa = document.getElementById("list-siswa-mobile");
