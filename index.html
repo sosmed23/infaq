@@ -81,7 +81,10 @@
         <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-3">
           <h2 class="font-bold text-emerald-800">➕ Catat Setoran Infaq Siswa</h2>
           <input type="password" id="adm-pin-1" placeholder="PIN Petugas" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <input type="text" id="adm-nis" placeholder="NIS Siswa" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <div>
+            <input type="text" id="adm-nis" oninput="deteksiSiswaOtomatis()" placeholder="Ketik NIS Siswa..." class="w-full border rounded-lg px-3 py-2 text-sm">
+            <p id="info-deteksi-siswa" class="text-xs text-slate-500 mt-1 h-4"></p>
+          </div>
           <select id="adm-bulan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
             <option value="Juli">Juli</option><option value="Agustus">Agustus</option>
             <option value="September">September</option><option value="Oktober">Oktober</option>
@@ -114,6 +117,54 @@
         </section>
 
       </div>
+
+      <!-- Form Input Data Siswa Baru -->
+      <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+          <h2 class="font-bold text-sky-800">🎓 Tambah Data Siswa Baru</h2>
+          <span id="total-siswa-badge" class="text-xs bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full font-semibold">Total: 0 Siswa</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <input type="password" id="sis-pin" placeholder="PIN Petugas" class="border rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="sis-nis" placeholder="NIS (Nomor Induk Siswa)" class="border rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="sis-nama" placeholder="Nama Lengkap Siswa" class="border rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="sis-kelas" placeholder="Kelas (misal: VII-A / X-1)" class="border rounded-lg px-3 py-2 text-sm">
+          
+          <select id="sis-kategori" onchange="aturNominalOtomatis()" class="border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Reguler">Kategori: Reguler</option>
+            <option value="Yatim">Kategori: Yatim / Piatu (Bebas)</option>
+            <option value="Dhuafa">Kategori: Dhuafa / KIP (Bebas)</option>
+          </select>
+
+          <input type="number" id="sis-wajib" value="15000" placeholder="Nominal Wajib/Bln (Rp)" class="border rounded-lg px-3 py-2 text-sm bg-slate-50">
+        </div>
+
+        <button onclick="kirimSiswaBaru()" id="btn-submit-siswa" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded-lg text-sm font-semibold">
+          Simpan Data Siswa
+        </button>
+
+        <!-- Tabel Daftar Siswa Terdaftar (Preview Cepat) -->
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Daftar Siswa Terdaftar (5 Terbaru)</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="p-2">NIS</th>
+                  <th class="p-2">Nama Siswa</th>
+                  <th class="p-2">Kelas</th>
+                  <th class="p-2">Kategori</th>
+                  <th class="p-2 text-right">Wajib/Bln</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-daftar-siswa" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="p-2 text-center text-slate-400">Memuat data siswa...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
 
   </main>
@@ -145,6 +196,7 @@
           document.getElementById("stat-keluar").textContent = rupiah(globalData.ringkasan.totalKeluar);
           document.getElementById("stat-saldo").textContent = rupiah(globalData.ringkasan.saldoAkhir);
 
+          // Render tabel pengeluaran di tab publik
           const tbody = document.getElementById("tabel-pengeluaran");
           if (globalData.pengeluaran.length === 0) {
             tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada catatan penyaluran dana.</td></tr>`;
@@ -158,9 +210,51 @@
               </tr>
             `).join("");
           }
+
+          // Render badge & preview 5 siswa terbaru di tab admin
+          document.getElementById("total-siswa-badge").textContent = `Total: ${globalData.siswa.length} Siswa`;
+          const tbodySiswa = document.getElementById("tabel-daftar-siswa");
+          const siswaTerbaru = [...globalData.siswa].reverse().slice(0, 5);
+          
+          tbodySiswa.innerHTML = siswaTerbaru.length === 0 
+            ? `<tr><td colspan="5" class="p-2 text-center text-slate-400">Belum ada data siswa.</td></tr>`
+            : siswaTerbaru.map(s => `
+              <tr>
+                <td class="p-2 font-mono text-slate-600">${s.nis}</td>
+                <td class="p-2 font-medium">${s.nama}</td>
+                <td class="p-2">${s.kelas}</td>
+                <td class="p-2">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${s.kategori === 'Reguler' ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-800'}">
+                    ${s.kategori}
+                  </span>
+                </td>
+                <td class="p-2 text-right font-semibold">${s.wajib === 0 ? 'Bebas' : rupiah(s.wajib)}</td>
+              </tr>
+            `).join("");
         }
       } catch (e) {
         console.error(e);
+      }
+    }
+
+    // Deteksi otomatis nama & nominal wajib saat petugas mengetik NIS
+    function deteksiSiswaOtomatis() {
+      if (!globalData) return;
+      const nis = document.getElementById("adm-nis").value.trim();
+      const infoEl = document.getElementById("info-deteksi-siswa");
+      const nominalEl = document.getElementById("adm-nominal");
+      
+      if (!nis) {
+        infoEl.textContent = "";
+        return;
+      }
+
+      const siswa = globalData.siswa.find(s => s.nis === nis);
+      if (siswa) {
+        infoEl.innerHTML = `<span class="text-emerald-700 font-medium">✓ ${siswa.nama} (${siswa.kelas}) - ${siswa.kategori}</span>`;
+        nominalEl.value = siswa.wajib;
+      } else {
+        infoEl.innerHTML = `<span class="text-rose-500">NIS belum terdaftar</span>`;
       }
     }
 
@@ -240,6 +334,41 @@
         keterangan: document.getElementById("out-ket").value,
         nominal: document.getElementById("out-nominal").value
       }, "btn-submit-out");
+    }
+
+    function aturNominalOtomatis() {
+      const kategori = document.getElementById("sis-kategori").value;
+      const inputWajib = document.getElementById("sis-wajib");
+      if (kategori === "Yatim" || kategori === "Dhuafa") {
+        inputWajib.value = 0;
+        inputWajib.readOnly = true;
+      } else {
+        inputWajib.value = 15000;
+        inputWajib.readOnly = false;
+      }
+    }
+
+    function kirimSiswaBaru() {
+      const nis = document.getElementById("sis-nis").value.trim();
+      const nama = document.getElementById("sis-nama").value.trim();
+      const kelas = document.getElementById("sis-kelas").value.trim();
+
+      if (!nis || !nama || !kelas) {
+        return alert("Mohon lengkapi NIS, Nama Lengkap, dan Kelas siswa!");
+      }
+
+      kirimData({
+        action: "tambahSiswa",
+        pin: document.getElementById("sis-pin").value,
+        nis: nis,
+        nama: nama,
+        kelas: kelas,
+        kategori: document.getElementById("sis-kategori").value,
+        nominalWajib: document.getElementById("sis-wajib").value
+      }, "btn-submit-siswa");
+
+      document.getElementById("sis-nis").value = "";
+      document.getElementById("sis-nama").value = "";
     }
 
     loadData();
