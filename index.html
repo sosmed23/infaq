@@ -6,7 +6,6 @@
   <title>IWB Madrasah - Transparansi & Administrasi Infaq</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Pengaturan khusus saat mode Cetak / Save as PDF */
     @media print {
       body { background: white !important; color: black !important; }
       .no-print { display: none !important; }
@@ -14,11 +13,21 @@
       table { width: 100%; border-collapse: collapse; }
       th, td { border: 1px solid #333 !important; padding: 6px 8px !important; }
     }
+    @keyframes slideIn {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideIn 0.3s ease-out forwards;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- ================= TAMPILAN APLIKASI WEB (DISEMBUNYIKAN SAAT PRINT) ================= -->
+  <!-- CONTAINER NOTIFIKASI MODERN (TOAST) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ================= TAMPILAN APLIKASI WEB ================= -->
   <div class="no-print">
     <!-- Header -->
     <header class="bg-emerald-700 text-white shadow-md">
@@ -28,9 +37,9 @@
           <p class="text-emerald-100 text-xs">Transparan, Amanah, dan Membangun Karakter Peduli</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('publik')" id="btn-publik" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow">Wali Murid</button>
-          <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600">Petugas / Admin</button>
-          <button onclick="cetakLaporanResmi()" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white shadow flex items-center gap-1">
+          <button onclick="switchTab('publik')" id="btn-publik" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition">Wali Murid</button>
+          <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600 transition">Petugas / Admin</button>
+          <button onclick="cetakLaporanResmi()" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white shadow flex items-center gap-1 transition">
             🖨️ Cetak Laporan
           </button>
         </div>
@@ -62,7 +71,7 @@
           <h2 class="font-bold text-slate-800 mb-3">🔍 Cek Riwayat Infaq Siswa</h2>
           <div class="flex gap-2">
             <input type="text" id="input-cari-nis" placeholder="Masukkan NIS Siswa..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600">
-            <button onclick="cekSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shrink-0">Cek Status</button>
+            <button onclick="cekSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shrink-0 transition">Cek Status</button>
           </div>
           <div id="hasil-cek-siswa" class="mt-4 hidden"></div>
         </section>
@@ -72,10 +81,10 @@
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
             <h2 class="font-bold text-slate-800">📊 Transparansi Penyaluran Dana Terbaru</h2>
             <div class="flex gap-2">
-              <button onclick="downloadCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium border border-slate-200">
+              <button onclick="downloadCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium border border-slate-200 transition">
                 📥 Unduh Excel (CSV)
               </button>
-              <button onclick="cetakLaporanResmi()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg font-medium border border-emerald-200">
+              <button onclick="cetakLaporanResmi()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg font-medium border border-emerald-200 transition">
                 🖨️ Cetak PDF
               </button>
             </div>
@@ -108,10 +117,10 @@
             <p class="text-xs text-amber-800">Cetak laporan lengkap untuk mading madrasah, grup wali murid, atau arsip Komite.</p>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="downloadCSV()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-lg text-xs font-semibold">
+            <button onclick="downloadCSV()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-lg text-xs font-semibold transition">
               📥 Ekspor CSV
             </button>
-            <button onclick="cetakLaporanResmi()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-sm">
+            <button onclick="cetakLaporanResmi()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition">
               🖨️ Cetak Laporan Resmi
             </button>
           </div>
@@ -141,7 +150,7 @@
               <option value="QRIS / Transfer">QRIS / Transfer</option>
             </select>
             <input type="text" id="adm-petugas" placeholder="Nama Petugas Pencatat" class="w-full border rounded-lg px-3 py-2 text-sm">
-            <button onclick="kirimInfaq()" id="btn-submit-infaq" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-semibold">Simpan Setoran</button>
+            <button onclick="kirimInfaq()" id="btn-submit-infaq" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-semibold transition">Simpan Setoran</button>
           </section>
 
           <!-- Form Input Pengeluaran -->
@@ -155,7 +164,7 @@
             </select>
             <input type="text" id="out-ket" placeholder="Keterangan (misal: Santunan 5 siswa yatim)" class="w-full border rounded-lg px-3 py-2 text-sm">
             <input type="number" id="out-nominal" placeholder="Nominal Pengeluaran (Rp)" class="w-full border rounded-lg px-3 py-2 text-sm">
-            <button onclick="kirimPengeluaran()" id="btn-submit-out" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-lg text-sm font-semibold">Simpan Pengeluaran</button>
+            <button onclick="kirimPengeluaran()" id="btn-submit-out" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-lg text-sm font-semibold transition">Simpan Pengeluaran</button>
           </section>
 
         </div>
@@ -182,7 +191,7 @@
             <input type="number" id="sis-wajib" value="15000" placeholder="Nominal Wajib/Bln (Rp)" class="border rounded-lg px-3 py-2 text-sm bg-slate-50">
           </div>
 
-          <button onclick="kirimSiswaBaru()" id="btn-submit-siswa" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded-lg text-sm font-semibold">
+          <button onclick="kirimSiswaBaru()" id="btn-submit-siswa" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded-lg text-sm font-semibold transition">
             Simpan Data Siswa
           </button>
 
@@ -214,14 +223,12 @@
 
   <!-- ================= TEMPLATE DOKUMEN CETAK RESMI (A4 / PDF) ================= -->
   <div id="area-cetak" class="hidden p-8 text-black bg-white max-w-4xl mx-auto">
-    <!-- Kop Surat Laporan -->
     <div class="text-center border-b-2 border-black pb-3 mb-5">
       <h2 class="text-lg font-bold uppercase tracking-wide">Unit Pengumpul Infaq & Sedekah Madrasah</h2>
       <h3 class="text-base font-bold uppercase">Laporan Pertanggungjawaban Keuangan Infaq Wajib Bulanan (IWB)</h3>
       <p id="cetak-tanggal" class="text-xs mt-1">Dicetak pada: -</p>
     </div>
 
-    <!-- Ringkasan Kas -->
     <div class="mb-6">
       <h4 class="font-bold text-sm uppercase mb-2">I. Rekapitulasi Saldo Kas</h4>
       <table class="w-full text-sm border border-black">
@@ -240,7 +247,6 @@
       </table>
     </div>
 
-    <!-- Rincian Penyaluran Dana -->
     <div class="mb-6">
       <h4 class="font-bold text-sm uppercase mb-2">II. Rincian Penyaluran & Penggunaan Dana</h4>
       <table class="w-full text-xs border border-black">
@@ -257,7 +263,6 @@
       </table>
     </div>
 
-    <!-- Rincian Pemasukan Terbaru -->
     <div class="mb-8">
       <h4 class="font-bold text-sm uppercase mb-2">III. Riwayat Setoran Infaq Siswa (25 Transaksi Terakhir)</h4>
       <table class="w-full text-xs border border-black">
@@ -276,7 +281,6 @@
       </table>
     </div>
 
-    <!-- Kolom Tanda Tangan Pengesahan -->
     <div class="grid grid-cols-3 gap-4 text-center text-xs mt-10 pt-4">
       <div>
         <p>Mengetahui,</p>
@@ -297,21 +301,57 @@
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    // URL WEB APP GOOGLE APPS SCRIPT ANDA
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzR6zmy8jQi0irz5-up8eqPMRPJGGxHo6l5_GwZzsoqbwOX1XWYYrHmRf1lWezAqYQA/exec";
     let globalData = null;
 
     const rupiah = (num) => "Rp " + Number(num).toLocaleString("id-ID");
 
+    // ================= FUNGSI NOTIFIKASI MODERN (TOAST) =================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-800 border-emerald-600 text-white",
+        error: "bg-rose-700 border-rose-500 text-white",
+        warning: "bg-amber-600 border-amber-400 text-white"
+      };
+
+      const icons = {
+        success: "✅",
+        error: "❌",
+        warning: "⚠️"
+      };
+
+      toast.className = `toast-enter pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-lg border ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <span class="text-base shrink-0 mt-0.5">${icons[type] || icons.success}</span>
+        <div class="text-sm font-medium flex-1 leading-snug">${message}</div>
+        <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white text-lg leading-none font-bold">&times;</button>
+      `;
+
+      container.appendChild(toast);
+
+      // Hilang otomatis setelah 4 detik
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.3s ease";
+          setTimeout(() => toast.remove(), 300);
+        }
+      }, 4000);
+    }
+
     function switchTab(tab) {
       document.getElementById("tab-publik").classList.toggle("hidden", tab !== "publik");
       document.getElementById("tab-admin").classList.toggle("hidden", tab !== "admin");
       document.getElementById("btn-publik").className = tab === "publik" 
-        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow"
-        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100";
+        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition"
+        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 transition";
       document.getElementById("btn-admin").className = tab === "admin" 
-        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow"
-        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100";
+        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow transition"
+        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 transition";
     }
 
     async function loadData() {
@@ -323,7 +363,6 @@
           document.getElementById("stat-keluar").textContent = rupiah(globalData.ringkasan.totalKeluar);
           document.getElementById("stat-saldo").textContent = rupiah(globalData.ringkasan.saldoAkhir);
 
-          // Render tabel pengeluaran di tab publik
           const tbody = document.getElementById("tabel-pengeluaran");
           if (globalData.pengeluaran.length === 0) {
             tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada catatan penyaluran dana.</td></tr>`;
@@ -338,7 +377,6 @@
             `).join("");
           }
 
-          // Render badge & preview 5 siswa terbaru di tab admin
           document.getElementById("total-siswa-badge").textContent = `Total: ${globalData.siswa.length} Siswa`;
           const tbodySiswa = document.getElementById("tabel-daftar-siswa");
           const siswaTerbaru = [...globalData.siswa].reverse().slice(0, 5);
@@ -361,12 +399,12 @@
         }
       } catch (e) {
         console.error(e);
+        showToast("Gagal memuat data dari server.", "error");
       }
     }
 
-    // ================= FUNGSI CETAK LAPORAN RESMI (PRINT / PDF) =================
     function cetakLaporanResmi() {
-      if (!globalData) return alert("Data masih dimuat, silakan tunggu sebentar.");
+      if (!globalData) return showToast("Data masih dimuat, silakan tunggu sebentar.", "warning");
 
       const waktuCetak = new Date().toLocaleDateString("id-ID", {
         weekday: "long", year: "numeric", month: "long", day: "numeric"
@@ -377,7 +415,6 @@
       document.getElementById("cetak-keluar").textContent = rupiah(globalData.ringkasan.totalKeluar);
       document.getElementById("cetak-saldo").textContent = rupiah(globalData.ringkasan.saldoAkhir);
 
-      // Isi tabel pengeluaran cetak
       const tbodyKeluar = document.getElementById("cetak-tabel-keluar");
       tbodyKeluar.innerHTML = globalData.pengeluaran.length === 0
         ? `<tr><td colspan="5" class="p-2 text-center">Belum ada catatan penyaluran dana.</td></tr>`
@@ -391,7 +428,6 @@
           </tr>
         `).join("");
 
-      // Isi tabel pemasukan cetak (25 transaksi terakhir)
       const tbodyMasuk = document.getElementById("cetak-tabel-masuk");
       tbodyMasuk.innerHTML = globalData.pemasukan.length === 0
         ? `<tr><td colspan="7" class="p-2 text-center">Belum ada catatan setoran siswa.</td></tr>`
@@ -407,13 +443,11 @@
           </tr>
         `).join("");
 
-      // Panggil dialog Print / Save as PDF browser
       window.print();
     }
 
-    // ================= FUNGSI UNDUH LAPORAN CSV (EXCEL) =================
     function downloadCSV() {
-      if (!globalData) return alert("Data masih dimuat, silakan tunggu sebentar.");
+      if (!globalData) return showToast("Data masih dimuat, silakan tunggu sebentar.", "warning");
 
       let csv = "JENIS,ID,TANGGAL,NIS/POS,NAMA/KETERANGAN,KELAS,BULAN,NOMINAL\n";
       
@@ -431,6 +465,7 @@
       link.href = url;
       link.download = `Laporan_IWB_Madrasah_${new Date().toISOString().slice(0,10)}.csv`;
       link.click();
+      showToast("File laporan Excel (CSV) berhasil diunduh!", "success");
     }
 
     function deteksiSiswaOtomatis() {
@@ -454,8 +489,10 @@
     }
 
     function cekSiswa() {
-      if (!globalData) return alert("Data masih dimuat, silakan tunggu sebentar.");
+      if (!globalData) return showToast("Data masih dimuat, silakan tunggu sebentar.", "warning");
       const nis = document.getElementById("input-cari-nis").value.trim();
+      if (!nis) return showToast("Silakan masukkan NIS siswa terlebih dahulu.", "warning");
+
       const box = document.getElementById("hasil-cek-siswa");
       const siswa = globalData.siswa.find(s => s.nis === nis);
 
@@ -499,10 +536,15 @@
           body: JSON.stringify(payload)
         });
         const result = await res.json();
-        alert(result.message);
-        if (result.status === "success") loadData();
+        
+        if (result.status === "success") {
+          showToast(result.message, "success");
+          loadData();
+        } else {
+          showToast(result.message, "error");
+        }
       } catch (e) {
-        alert("Terjadi kesalahan jaringan.");
+        showToast("Terjadi kesalahan jaringan saat menghubungi server.", "error");
       } finally {
         btn.disabled = false;
         btn.textContent = oriText;
@@ -510,10 +552,13 @@
     }
 
     function kirimInfaq() {
+      const nis = document.getElementById("adm-nis").value.trim();
+      if (!nis) return showToast("Masukkan NIS siswa terlebih dahulu.", "warning");
+
       kirimData({
         action: "tambahInfaq",
         pin: document.getElementById("adm-pin-1").value,
-        nis: document.getElementById("adm-nis").value,
+        nis: nis,
         bulan: document.getElementById("adm-bulan").value,
         nominal: document.getElementById("adm-nominal").value,
         metode: document.getElementById("adm-metode").value,
@@ -522,12 +567,16 @@
     }
 
     function kirimPengeluaran() {
+      const ket = document.getElementById("out-ket").value.trim();
+      const nom = document.getElementById("out-nominal").value;
+      if (!ket || !nom) return showToast("Lengkapi keterangan dan nominal pengeluaran.", "warning");
+
       kirimData({
         action: "tambahPengeluaran",
         pin: document.getElementById("adm-pin-2").value,
         pos: document.getElementById("out-pos").value,
-        keterangan: document.getElementById("out-ket").value,
-        nominal: document.getElementById("out-nominal").value
+        keterangan: ket,
+        nominal: nom
       }, "btn-submit-out");
     }
 
@@ -549,7 +598,7 @@
       const kelas = document.getElementById("sis-kelas").value.trim();
 
       if (!nis || !nama || !kelas) {
-        return alert("Mohon lengkapi NIS, Nama Lengkap, dan Kelas siswa!");
+        return showToast("Mohon lengkapi NIS, Nama Lengkap, dan Kelas siswa!", "warning");
       }
 
       kirimData({
