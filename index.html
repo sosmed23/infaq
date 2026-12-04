@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IWB Madrasah - Transparansi & Administrasi Infaq</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">🕌 Sistem Infaq Wajib Bulanan (IWB)</h1>
+        <p class="text-emerald-100 text-xs">Transparan, Amanah, dan Membangun Karakter Peduli</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="switchTab('publik')" id="btn-publik" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow">Wali Murid</button>
+        <button onclick="switchTab('admin')" id="btn-admin" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100 hover:bg-emerald-600">Petugas / Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Kartu Ringkasan Saldo -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Total Pemasukan</p>
+        <p id="stat-masuk" class="text-xl font-bold text-emerald-600 mt-1">Memuat...</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Total Tersalurkan</p>
+        <p id="stat-keluar" class="text-xl font-bold text-rose-600 mt-1">Memuat...</p>
+      </div>
+      <div class="bg-emerald-50 p-4 rounded-xl shadow-sm border border-emerald-200">
+        <p class="text-xs text-emerald-800 uppercase font-semibold">Saldo Kas IWB</p>
+        <p id="stat-saldo" class="text-xl font-bold text-emerald-900 mt-1">Memuat...</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: MODE PUBLIK (WALI MURID) -->
+    <div id="tab-publik" class="space-y-6">
+      <!-- Cek Status Siswa -->
+      <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+        <h2 class="font-bold text-slate-800 mb-3">🔍 Cek Riwayat Infaq Siswa</h2>
+        <div class="flex gap-2">
+          <input type="text" id="input-cari-nis" placeholder="Masukkan NIS Siswa..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600">
+          <button onclick="cekSiswa()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shrink-0">Cek Status</button>
+        </div>
+        <div id="hasil-cek-siswa" class="mt-4 hidden"></div>
+      </section>
+
+      <!-- Laporan Penyaluran Dana -->
+      <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+        <h2 class="font-bold text-slate-800 mb-3">📊 Transparansi Penyaluran Dana Terbaru</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="p-2.5">Tanggal</th>
+                <th class="p-2.5">Pos Anggaran</th>
+                <th class="p-2.5">Keterangan</th>
+                <th class="p-2.5 text-right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-pengeluaran" class="divide-y divide-slate-100">
+              <tr><td colspan="4" class="p-3 text-center text-slate-400">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: MODE ADMIN / PETUGAS -->
+    <div id="tab-admin" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Form Input Infaq Siswa -->
+        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-3">
+          <h2 class="font-bold text-emerald-800">➕ Catat Setoran Infaq Siswa</h2>
+          <input type="password" id="adm-pin-1" placeholder="PIN Petugas" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="adm-nis" placeholder="NIS Siswa" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <select id="adm-bulan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Juli">Juli</option><option value="Agustus">Agustus</option>
+            <option value="September">September</option><option value="Oktober">Oktober</option>
+            <option value="November">November</option><option value="Desember">Desember</option>
+            <option value="Januari">Januari</option><option value="Februari">Februari</option>
+            <option value="Maret">Maret</option><option value="April">April</option>
+            <option value="Mei">Mei</option><option value="Juni">Juni</option>
+          </select>
+          <input type="number" id="adm-nominal" value="15000" placeholder="Nominal (Rp)" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <select id="adm-metode" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Tunai (Wali Kelas/OSIS)">Tunai (Wali Kelas/OSIS)</option>
+            <option value="QRIS / Transfer">QRIS / Transfer</option>
+          </select>
+          <input type="text" id="adm-petugas" placeholder="Nama Petugas Pencatat" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <button onclick="kirimInfaq()" id="btn-submit-infaq" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-semibold">Simpan Setoran</button>
+        </section>
+
+        <!-- Form Input Pengeluaran -->
+        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-3">
+          <h2 class="font-bold text-rose-800">➖ Catat Penyaluran / Pengeluaran</h2>
+          <input type="password" id="adm-pin-2" placeholder="PIN Petugas" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <select id="out-pos" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Sosial & Kemanusiaan (40%)">Sosial & Kemanusiaan (40%)</option>
+            <option value="Kegiatan Keagamaan (35%)">Kegiatan Keagamaan (35%)</option>
+            <option value="Sarana Ibadah / Mushola (25%)">Sarana Ibadah / Mushola (25%)</option>
+          </select>
+          <input type="text" id="out-ket" placeholder="Keterangan (misal: Santunan 5 siswa yatim)" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <input type="number" id="out-nominal" placeholder="Nominal Pengeluaran (Rp)" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <button onclick="kirimPengeluaran()" id="btn-submit-out" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-lg text-sm font-semibold">Simpan Pengeluaran</button>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzR6zmy8jQi0irz5-up8eqPMRPJGGxHo6l5_GwZzsoqbwOX1XWYYrHmRf1lWezAqYQA/exec";
+    let globalData = null;
+
+    const rupiah = (num) => "Rp " + Number(num).toLocaleString("id-ID");
+
+    function switchTab(tab) {
+      document.getElementById("tab-publik").classList.toggle("hidden", tab !== "publik");
+      document.getElementById("tab-admin").classList.toggle("hidden", tab !== "admin");
+      document.getElementById("btn-publik").className = tab === "publik" 
+        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow"
+        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100";
+      document.getElementById("btn-admin").className = tab === "admin" 
+        ? "px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800 shadow"
+        : "px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-800 text-emerald-100";
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=getDashboard`);
+        globalData = await res.json();
+        if (globalData.status === "success") {
+          document.getElementById("stat-masuk").textContent = rupiah(globalData.ringkasan.totalMasuk);
+          document.getElementById("stat-keluar").textContent = rupiah(globalData.ringkasan.totalKeluar);
+          document.getElementById("stat-saldo").textContent = rupiah(globalData.ringkasan.saldoAkhir);
+
+          const tbody = document.getElementById("tabel-pengeluaran");
+          if (globalData.pengeluaran.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-slate-400">Belum ada catatan penyaluran dana.</td></tr>`;
+          } else {
+            tbody.innerHTML = globalData.pengeluaran.slice(0, 10).map(item => `
+              <tr>
+                <td class="p-2.5 text-slate-500">${item.tanggal}</td>
+                <td class="p-2.5 font-medium">${item.pos}</td>
+                <td class="p-2.5">${item.keterangan}</td>
+                <td class="p-2.5 text-right font-semibold text-rose-600">${rupiah(item.nominal)}</td>
+              </tr>
+            `).join("");
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function cekSiswa() {
+      if (!globalData) return alert("Data masih dimuat, silakan tunggu sebentar.");
+      const nis = document.getElementById("input-cari-nis").value.trim();
+      const box = document.getElementById("hasil-cek-siswa");
+      const siswa = globalData.siswa.find(s => s.nis === nis);
+
+      box.classList.remove("hidden");
+      if (!siswa) {
+        box.innerHTML = `<p class="text-sm text-rose-600 bg-rose-50 p-3 rounded-lg">NIS <b>${nis}</b> tidak ditemukan.</p>`;
+        return;
+      }
+
+      const riwayat = globalData.pemasukan.filter(p => p.nis === nis);
+      const listBulan = riwayat.length > 0 
+        ? riwayat.map(r => `<span class="inline-block bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-medium mr-1.5 mb-1.5">✅ ${r.bulan} (${rupiah(r.nominal)})</span>`).join("")
+        : `<p class="text-xs text-slate-500 italic">Belum ada riwayat setoran tercatat.</p>`;
+
+      box.innerHTML = `
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-bold text-slate-800">${siswa.nama}</h3>
+              <p class="text-xs text-slate-500">Kelas: ${siswa.kelas} | Kategori: <b>${siswa.kategori}</b></p>
+            </div>
+            <span class="text-xs bg-slate-200 px-2 py-1 rounded font-medium">Kewajiban: ${siswa.wajib === 0 ? "Bebas (Subsidi)" : rupiah(siswa.wajib) + "/bln"}</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200">
+            <p class="text-xs font-semibold text-slate-600 mb-1.5">Bulan Terbayar:</p>
+            <div>${listBulan}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function kirimData(payload, btnId) {
+      const btn = document.getElementById(btnId);
+      const oriText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        alert(result.message);
+        if (result.status === "success") loadData();
+      } catch (e) {
+        alert("Terjadi kesalahan jaringan.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oriText;
+      }
+    }
+
+    function kirimInfaq() {
+      kirimData({
+        action: "tambahInfaq",
+        pin: document.getElementById("adm-pin-1").value,
+        nis: document.getElementById("adm-nis").value,
+        bulan: document.getElementById("adm-bulan").value,
+        nominal: document.getElementById("adm-nominal").value,
+        metode: document.getElementById("adm-metode").value,
+        petugas: document.getElementById("adm-petugas").value
+      }, "btn-submit-infaq");
+    }
+
+    function kirimPengeluaran() {
+      kirimData({
+        action: "tambahPengeluaran",
+        pin: document.getElementById("adm-pin-2").value,
+        pos: document.getElementById("out-pos").value,
+        keterangan: document.getElementById("out-ket").value,
+        nominal: document.getElementById("out-nominal").value
+      }, "btn-submit-out");
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
